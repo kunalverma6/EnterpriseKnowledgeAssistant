@@ -7,3 +7,5 @@ Employees can request sick leave when they are unwell.
 Leave requests must be submitted to the reporting manager.
 
 Unused annual leaves may be carried forward according to company policy.
+
+There are 5 working days Monday to Friday for normal days in a week that will be 9 hours * 5 days = 48 hours in a week,

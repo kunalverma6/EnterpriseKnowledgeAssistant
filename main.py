@@ -7,14 +7,15 @@ Complete LangChain RAG Pipeline
 """
 
 import asyncio
+import statistics
 import sys
 
 # Temporary Windows compatibility for the existing
 # Psycopg asynchronous database integration.
-if sys.platform == "win32":
-    asyncio.set_event_loop_policy(
-        asyncio.WindowsSelectorEventLoopPolicy()
-    )
+# if sys.platform == "win32":
+#     asyncio.set_event_loop_policy(
+#         asyncio.WindowsSelectorEventLoopPolicy()
+#     )
 
 from langchain_ollama import ChatOllama
 
@@ -22,18 +23,23 @@ from app.document_loader import (
     load_documents_from_directory
 )
 
-from app.text_splitter import split_documents
+# from app.text_splitter import split_documents
 
 from app.embedding_service import (
     initialize_embeddings,
     generate_query_embedding
 )
 
+# from app.vector_store import (
+#     create_vector_store,
+#     save_documents
+# )
 from app.vector_store import (
     create_vector_store,
-    save_documents
+    close_vector_store
 )
 
+from app.ingestion_service import ingest_documents
 from app.rag_chain import create_rag_chain
 
 
@@ -67,9 +73,9 @@ def initialize_rag():
     print("Documents loaded:", len(documents))
 
     # 2. Split documents
-    chunks = split_documents(documents)
+    # chunks = split_documents(documents)
 
-    print("Document chunks:", len(chunks))
+    # print("Document chunks:", len(chunks))
 
     # 3. Initialize embeddings
     embeddings = initialize_embeddings()
@@ -90,10 +96,34 @@ def initialize_rag():
     )
 
     # 5. Store document chunks
-    save_documents(
+    # save_documents(
+    #     vector_store,
+    #     chunks
+    # )
+    # 5. Perform idempotent document ingestion
+
+#     statistics = ingest_documents(
+#         vector_store,
+#         documents
+#     )
+
+# print("\nINGESTION SUMMARY")
+# print("------------------------------")
+
+# for key, value in statistics.items():
+#     print(f"{key}: {value}")
+# 5. Perform idempotent document ingestion
+
+    statistics = ingest_documents(
         vector_store,
-        chunks
+        documents
     )
+
+    print("\nINGESTION SUMMARY")
+    print("------------------------------")
+
+    for key, value in statistics.items():
+        print(f"{key}: {value}")
 
     # 6. Initialize LLM
     model = initialize_model()
@@ -168,7 +198,10 @@ def main():
 
         print("\nAn error occurred:")
         print(error)
+        
+    finally:
 
+        close_vector_store()
 
 if __name__ == "__main__":
     main()
