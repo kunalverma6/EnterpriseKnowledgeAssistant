@@ -1,0 +1,9 @@
+Technical Documentation
+
+Our backend application uses .NET Web API.
+
+PostgreSQL is used as the primary relational database.
+
+Redis is used for caching.
+
+Azure Functions handles background processing.
